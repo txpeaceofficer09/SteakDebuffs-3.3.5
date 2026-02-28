@@ -1,0 +1,4 @@
+## Interface: 30300
+## Title: Steak Debuffs
+## Notes: Bars to show time remaining on debuffs you cast on your target.
+Core.lua
