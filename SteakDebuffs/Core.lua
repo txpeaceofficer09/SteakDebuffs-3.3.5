@@ -54,6 +54,8 @@ local function UpdateDebuffBars()
 
 	if not UnitExists("target") then return end
 
+	local unit = UnitInVehicle("player") and "vehicle" or "player"
+
 	local index = 1
 
 	for i = 1, 40 do
@@ -61,7 +63,7 @@ local function UpdateDebuffBars()
 
 		if not name then break end
 
-		if caster == "player" then
+		if caster == unit then
 			local bar = bars[index] or CreateBar(frame, index)
 			bars[index] = bar
 
@@ -102,13 +104,15 @@ local function OnUpdate(self, elapsed)
 end
 
 local function OnEvent(self, event, unit)
-	if event == "PLAYER_TARGET_CHANGED" or unit == "target" then
+	--if event == "PLAYER_TARGET_CHANGED" or unit == "target" then
 		UpdateDebuffBars()
-	end
+	--end
 end
 
 frame:RegisterEvent("UNIT_AURA")
 frame:RegisterEvent("PLAYER_TARGET_CHANGED")
+frame:RegisterEvent("UNIT_ENTERED_VEHICLE")
+frame:RegisterEvent("UNIT_EXITED_VEHICLE")
 
 frame:SetScript("OnUpdate", OnUpdate)
 frame:SetScript("OnEvent", OnEvent)
