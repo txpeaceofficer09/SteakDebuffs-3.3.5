@@ -164,17 +164,17 @@ SteakDebuffBars = {
 	end,
 	VARIABLES_LOADED = function(self)
 		local frame = self and self.frame or self
-                if not frame then frame = SteakDebuffBars.frame end
+		if not frame then frame = SteakDebuffBars.frame end
 
-                if SteakDebuffBarsDB.lock == true then
-                        frame:EnableMouse(false)
-                        frame:SetMovable(false)
-                else
-                        frame:EnableMouse(true)
-                        frame:SetMovable(true)
-                end
+		if SteakDebuffBarsDB.lock == true then
+			frame:EnableMouse(false)
+			frame:SetMovable(false)
+		else
+			frame:EnableMouse(true)
+			frame:SetMovable(true)
+		end
 
-                frame:SetPoint(SteakDebuffBarsDB.p, UIParent, SteakDebuffBarsDB.p, SteakDebuffBarsDB.x, SteakDebuffBarsDB.y)
+		frame:SetPoint(SteakDebuffBarsDB.p, UIParent, SteakDebuffBarsDB.p, SteakDebuffBarsDB.x, SteakDebuffBarsDB.y)
 	end
 	--[[
 	UNIT_ENTERED_VEHICLE = function(self, unit)
