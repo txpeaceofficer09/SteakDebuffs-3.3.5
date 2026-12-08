@@ -1,3 +1,10 @@
+SteakDebuffBarsDB = {
+	["p"] = "TOPLEFT",
+	["x"] = 200,
+	["y"] = 200,
+	["lock"] = false
+}
+
 SteakDebuffBars = {
 	bars = {},
 	combatStartTime = 0,
@@ -8,7 +15,7 @@ SteakDebuffBars = {
 	barSpacing = 2,
 	iconSize = 20,
 	fontSize = 8,
-	fontFile = "Interface\\SteakDebuffs\\Audiowide-Regular.ttf",
+	fontFile = "Interface\\AddOns\\SteakDebuffs\\Audiowide-Regular.ttf",
 	events = {
 		"UNIT_AURA",
 		"PLAYER_TARGET_CHANGED",
@@ -26,8 +33,17 @@ SteakDebuffBars = {
 		self.frame:SetMovable(true)
 		self.frame:EnableMouse(true)
 		self.frame:RegisterForDrag("LeftButton")
-		self.frame:SetScript("OnDragStart", self.frame.StartMoving)
-		self.frame:SetScript("OnDragStop", self.frame.StopMovingOrSizing)
+
+		self.frame:SetScript("OnMouseDown", function(self, button)
+			self:StartMoving()
+		end)
+
+		self.frame:SetScript("OnMouseUp", function(self, button)
+			SteakDebuffBarsDB.p, _, _, SteakDebuffBarsDB.x, SteakDebuffBarsDB.y = self:GetPoint()
+
+			self:StopMovingOrSizing()
+		end)
+
 
 		for _, event in ipairs(self.events) do
 			self.frame:RegisterEvent(event)
@@ -95,15 +111,27 @@ SteakDebuffBars = {
 					bar.text:SetText(name)
 				end
 
-				bar.duration = duration
-				bar.expiration = expirationTime
+				bar.duration = duration or 0
+				bar.expiration = expirationTime or 0
 				bar.stacks = count
 				bar.name = name
 
 				bar.icon:SetTexture(icon)
 
-				bar:SetMinMaxValues(0, duration)
-				bar:SetValue(expirationTime - GetTime())
+				if duration and duration > 0 and expirationTime and expirationTime > 0 then
+					local remaining = math.max(0, expirationTime - GetTime())
+
+					bar:SetMinMaxValues(0, duration)
+					bar:SetValue(remaining)
+					bar.time:SetText(("%.1f"):format(remaining))
+				else
+					bar:SetMinMaxValues(0, 1)
+					bar:SetValue(1)
+					bar.time:SetText("")
+				end
+
+				--bar:SetMinMaxValues(0, duration)
+				--bar:SetValue(expirationTime - GetTime())
 
 				bar:Show()
 				index = index + 1
@@ -113,12 +141,15 @@ SteakDebuffBars = {
 	OnUpdate = function(self, elapsed)
 		for _, bar in ipairs(self.bars) do
 			if bar:IsShown() then
-				local remaining = bar.expiration - GetTime()
-				if remaining <= 0 then
-					bar:Hide()
-				else
-					bar:SetValue(remaining)
-					bar.time:SetText(string.format("%.1f", remaining))
+				if bar.expiration and bar.expiration > 0 then
+					local remaining = math.max(0, bar.expiration - GetTime())
+
+					if remaining <= 0 then
+						bar:Hide()
+					else
+						bar:SetValue(remaining)
+						bar.time:SetText(("%.1f"):format(remaining))
+					end
 				end
 			end
 		end
@@ -131,6 +162,20 @@ SteakDebuffBars = {
 	PLAYER_TARGET_CHANGED = function(self)
 		self:UpdateDebuffBars()
 	end,
+	VARIABLES_LOADED = function(self)
+		local frame = self and self.frame or self
+                if not frame then frame = SteakDebuffBars.frame end
+
+                if SteakDebuffBarsDB.lock == true then
+                        frame:EnableMouse(false)
+                        frame:SetMovable(false)
+                else
+                        frame:EnableMouse(true)
+                        frame:SetMovable(true)
+                end
+
+                frame:SetPoint(SteakDebuffBarsDB.p, UIParent, SteakDebuffBarsDB.p, SteakDebuffBarsDB.x, SteakDebuffBarsDB.y)
+	end
 	--[[
 	UNIT_ENTERED_VEHICLE = function(self, unit)
 		self:UpdateDebuffBars()
@@ -140,3 +185,5 @@ SteakDebuffBars = {
 	end
 	]]
 }
+
+SteakDebuffBars:Init()
